@@ -1,0 +1,66 @@
+<a routerLink="/reservations" class="retour">← Retour aux réservations</a>
+<h1>{{ reservationId ? 'Modifier la réservation n°' + reservationId : 'Nouvelle réservation' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Réservation introuvable</h2>
+    <p>La réservation n°{{ reservationId }} n'existe pas.</p>
+    <a routerLink="/reservations" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="reservationForm" (ngSubmit)="saveReservation()" class="card formulaire" novalidate>
+    <div class="form-group">
+      <label for="utilisateur">Client *</label>
+      <select id="utilisateur" formControlName="utilisateurId" [class.invalide]="champInvalide('utilisateurId')">
+        <option [ngValue]="null" disabled>-- Choisir un utilisateur --</option>
+        @for (u of utilisateurs; track u.id) { <option [ngValue]="u.id">{{ u.prenom }} {{ u.nom }} ({{ u.email }})</option> }
+      </select>
+      @if (champInvalide('utilisateurId')) { <small class="erreur">L'utilisateur est obligatoire.</small> }
+      @if (utilisateurs.length === 0) { <small class="muted">Aucun utilisateur : <a routerLink="/utilisateurs/new">en créer un</a>.</small> }
+    </div>
+
+    <div class="form-group">
+      <label for="billet">Billet *</label>
+      <select id="billet" formControlName="typeBilletId" [class.invalide]="champInvalide('typeBilletId')">
+        <option [ngValue]="null" disabled>-- Choisir un billet --</option>
+        @for (b of billetsProposes; track b.id) {
+          <option [ngValue]="b.id">
+            {{ b.evenement?.titre }} — {{ b.nom }} ({{ b.prix | currency:'TND':'symbol':'1.2-3' }}, {{ b.quantiteDisponible }} dispo)
+          </option>
+        }
+      </select>
+      @if (champInvalide('typeBilletId')) { <small class="erreur">Le billet est obligatoire.</small> }
+      @if (billetsProposes.length === 0) {
+        <small class="muted">Aucun billet disponible (événement non terminé et en stock).</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="quantite">Quantité *</label>
+      <input id="quantite" type="number" min="1" formControlName="quantite"
+             [class.invalide]="champInvalide('quantite') || depasseStock" />
+      @if (champInvalide('quantite')) {
+        @if (reservationForm.get('quantite')?.errors?.['required']) { <small class="erreur">La quantité est obligatoire.</small> }
+        @if (reservationForm.get('quantite')?.errors?.['min']) { <small class="erreur">La quantité doit être au moins 1.</small> }
+        @if (reservationForm.get('quantite')?.errors?.['pattern']) { <small class="erreur">Nombre entier attendu.</small> }
+      }
+      @if (depasseStock) { <small class="erreur">Stock insuffisant : {{ quantiteMax }} billet(s) disponible(s).</small> }
+    </div>
+
+    @if (billetChoisi) {
+      <p class="total">Montant : {{ montantEstime | currency:'TND':'symbol':'1.2-3' }}
+        <small class="muted">({{ billetChoisi.prix | currency:'TND':'symbol':'1.2-3' }} × {{ reservationForm.value.quantite || 0 }})</small></p>
+    }
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="reservationForm.invalid || depasseStock || enCours">
+        {{ enCours ? 'Enregistrement…' : (reservationId ? 'Mettre à jour' : 'Réserver') }}
+      </button>
+      <a routerLink="/reservations" class="btn">Annuler</a>
+    </div>
+  </form>
+}

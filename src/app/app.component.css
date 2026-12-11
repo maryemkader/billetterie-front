@@ -1,0 +1,36 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 60px;
+  background: #1f2a44;
+  color: #fff;
+  flex-wrap: wrap;
+}
+.brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+nav a {
+  color: #cdd5e6;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+nav a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+nav a.actif { background: #3d5af1; color: #fff; }
+.footer {
+  text-align: center;
+  color: #8a93a6;
+  font-size: 0.85rem;
+  padding: 24px 0;
+}

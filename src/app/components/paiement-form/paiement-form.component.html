@@ -1,0 +1,66 @@
+<a routerLink="/paiements" class="retour">← Retour aux paiements</a>
+<h1>{{ paiementId ? 'Modifier le paiement n°' + paiementId : 'Payer une réservation' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Paiement introuvable</h2>
+    <p>Le paiement n°{{ paiementId }} n'existe pas.</p>
+    <a routerLink="/paiements" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="paiementForm" (ngSubmit)="savePaiement()" class="card formulaire" novalidate>
+    <div class="form-group">
+      <label for="reservation">Réservation *</label>
+      <select id="reservation" formControlName="reservationId" [class.invalide]="champInvalide('reservationId')">
+        <option [ngValue]="null" disabled>-- Choisir une réservation non payée --</option>
+        @if (paiementId && reservationChoisie) {
+          <option [ngValue]="reservationChoisie.id">
+            n°{{ reservationChoisie.id }} — {{ reservationChoisie.utilisateur?.prenom }} {{ reservationChoisie.utilisateur?.nom }}
+          </option>
+        } @else {
+          @for (r of reservationsSansPaiement; track r.id) {
+            <option [ngValue]="r.id">
+              n°{{ r.id }} — {{ r.utilisateur?.prenom }} {{ r.utilisateur?.nom }} — {{ r.typeBillet?.evenement?.titre }} ({{ r.quantite }} × {{ r.typeBillet?.nom }})
+            </option>
+          }
+        }
+      </select>
+      @if (champInvalide('reservationId')) { <small class="erreur">La réservation est obligatoire.</small> }
+      @if (!paiementId && reservationsSansPaiement.length === 0) { <small class="muted">Toutes les réservations ont déjà un paiement.</small> }
+    </div>
+
+    <div class="grille-3">
+      <div class="form-group">
+        <label for="montant">Montant (TND) *</label>
+        <input id="montant" type="number" step="0.001" formControlName="montant" [class.invalide]="champInvalide('montant')" />
+        @if (champInvalide('montant')) { <small class="erreur">Montant obligatoire et strictement positif.</small> }
+        @if (montantDifferent) {
+          <small class="texte-orange">Attention : le montant attendu est {{ montantAttendu | currency:'TND':'symbol':'1.2-3' }}.</small>
+        }
+      </div>
+      <div class="form-group">
+        <label for="mode">Mode de paiement *</label>
+        <select id="mode" formControlName="modePaiement">
+          @for (m of modes; track m) { <option [ngValue]="m">{{ m | statutLabel }}</option> }
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="statut">Statut *</label>
+        <select id="statut" formControlName="statut">
+          @for (s of statuts; track s) { <option [ngValue]="s">{{ s | statutLabel }}</option> }
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="paiementForm.invalid || enCours">
+        {{ enCours ? 'Traitement…' : (paiementId ? 'Mettre à jour' : 'Payer') }}
+      </button>
+      <a routerLink="/paiements" class="btn">Annuler</a>
+    </div>
+  </form>
+}

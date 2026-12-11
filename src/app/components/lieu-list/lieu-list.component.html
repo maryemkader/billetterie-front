@@ -1,0 +1,37 @@
+<div class="entete-page">
+  <h1>Lieux</h1>
+  <a routerLink="/lieux/new" class="btn btn-primary">+ Nouveau lieu</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+<div class="filtres">
+  <input type="text" [(ngModel)]="ville" placeholder="Filtrer par ville…" />
+  @if (ville) { <button class="btn" type="button" (click)="ville = ''">Tout afficher</button> }
+  <span class="muted">{{ lieuxFiltres.length }} / {{ lieux.length }} lieu(x)</span>
+</div>
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <table class="table">
+    <thead><tr><th>Nom</th><th>Ville</th><th>Adresse</th><th class="droite">Capacité</th><th class="droite">Actions</th></tr></thead>
+    <tbody>
+      @for (l of lieuxFiltres; track l.id) {
+        <tr>
+          <td><strong>{{ l.nom }}</strong></td>
+          <td>{{ l.ville }}</td>
+          <td>{{ l.adresse }}</td>
+          <td class="droite">{{ l.capacite | number }}</td>
+          <td class="droite actions-ligne">
+            <a class="btn btn-sm" [routerLink]="['/lieux', l.id, 'edit']">Modifier</a>
+            <button class="btn btn-sm btn-danger" type="button" (click)="supprimer(l)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">Aucun lieu{{ ville ? ' à ' + ville : '' }}.</td></tr>
+      }
+    </tbody>
+  </table>
+}

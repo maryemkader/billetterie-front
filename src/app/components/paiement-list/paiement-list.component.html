@@ -1,0 +1,39 @@
+<div class="entete-page">
+  <h1>Paiements</h1>
+  <a routerLink="/paiements/new" class="btn btn-primary">+ Payer une réservation</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <p class="total">Total encaissé (statut « Payé ») : {{ totalEncaisse | currency:'TND':'symbol':'1.2-3' }}</p>
+  <table class="table">
+    <thead><tr><th>#</th><th>Réservation</th><th>Client</th><th>Date</th><th>Mode</th><th class="droite">Montant</th><th>Statut</th><th class="droite">Actions</th></tr></thead>
+    <tbody>
+      @for (p of paiements; track p.id) {
+        <tr>
+          <td>{{ p.id }}</td>
+          <td>
+            @if (p.reservation) {
+              n°{{ p.reservation.id }} — {{ p.reservation.typeBillet?.evenement?.titre || '—' }}
+            } @else { — }
+          </td>
+          <td>{{ p.reservation?.utilisateur?.prenom }} {{ p.reservation?.utilisateur?.nom }}</td>
+          <td>{{ p.datePaiement | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ p.modePaiement | statutLabel }}</td>
+          <td class="droite">{{ p.montant | currency:'TND':'symbol':'1.2-3' }}</td>
+          <td><app-statut-badge [statut]="p.statut" /></td>
+          <td class="droite actions-ligne">
+            <a class="btn btn-sm" [routerLink]="['/paiements', p.id, 'edit']">Modifier</a>
+            <button class="btn btn-sm btn-danger" type="button" (click)="supprimer(p)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">Aucun paiement.</td></tr>
+      }
+    </tbody>
+  </table>
+}

@@ -1,0 +1,16 @@
+<header class="navbar">
+  <a routerLink="/" class="brand">🎫 {{ titre }}</a>
+  <nav>
+    @for (lien of liens; track lien.chemin) {
+      <a [routerLink]="lien.chemin" routerLinkActive="actif">{{ lien.libelle }}</a>
+    }
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  {{ titre }} — DS2 Angular / Spring Boot — {{ annee }}
+</footer>

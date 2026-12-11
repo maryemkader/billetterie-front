@@ -1,0 +1,55 @@
+<a routerLink="/types-billets" class="retour">← Retour aux billets</a>
+<h1>{{ billetId ? 'Modifier le type de billet' : 'Nouveau type de billet' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Type de billet introuvable</h2>
+    <p>Le type de billet n°{{ billetId }} n'existe pas.</p>
+    <a routerLink="/types-billets" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="billetForm" (ngSubmit)="saveBillet()" class="card formulaire" novalidate>
+    <div class="form-group">
+      <label for="evenement">Événement *</label>
+      <select id="evenement" formControlName="evenementId" [class.invalide]="champInvalide('evenementId')">
+        <option [ngValue]="null" disabled>-- Choisir un événement --</option>
+        @for (e of evenements; track e.id) { <option [ngValue]="e.id">{{ e.titre }}</option> }
+      </select>
+      @if (champInvalide('evenementId')) { <small class="erreur">L'événement est obligatoire.</small> }
+    </div>
+    <div class="form-group">
+      <label for="nom">Nom * <span class="muted">(Standard, VIP, Étudiant…)</span></label>
+      <input id="nom" type="text" formControlName="nom" [class.invalide]="champInvalide('nom')" />
+      @if (champInvalide('nom')) { <small class="erreur">Le nom est obligatoire (80 caractères max).</small> }
+    </div>
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="prix">Prix (TND) *</label>
+        <input id="prix" type="number" step="0.001" min="0" formControlName="prix" [class.invalide]="champInvalide('prix')" />
+        @if (champInvalide('prix')) {
+          @if (billetForm.get('prix')?.errors?.['required']) { <small class="erreur">Le prix est obligatoire.</small> }
+          @if (billetForm.get('prix')?.errors?.['min']) { <small class="erreur">Le prix doit être strictement positif.</small> }
+        }
+      </div>
+      <div class="form-group">
+        <label for="quantite">Quantité disponible *</label>
+        <input id="quantite" type="number" min="0" formControlName="quantiteDisponible" [class.invalide]="champInvalide('quantiteDisponible')" />
+        @if (champInvalide('quantiteDisponible')) {
+          @if (billetForm.get('quantiteDisponible')?.errors?.['required']) { <small class="erreur">La quantité est obligatoire.</small> }
+          @if (billetForm.get('quantiteDisponible')?.errors?.['min']) { <small class="erreur">La quantité ne peut pas être négative.</small> }
+          @if (billetForm.get('quantiteDisponible')?.errors?.['pattern']) { <small class="erreur">Nombre entier attendu.</small> }
+        }
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="billetForm.invalid || enCours">
+        {{ enCours ? 'Enregistrement…' : (billetId ? 'Mettre à jour' : 'Créer') }}
+      </button>
+      <a routerLink="/types-billets" class="btn">Annuler</a>
+    </div>
+  </form>
+}

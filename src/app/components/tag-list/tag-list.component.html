@@ -1,0 +1,42 @@
+<h1>Tags</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+<form #tagForm="ngForm" (ngSubmit)="saveTag(tagForm)" class="card formulaire" novalidate>
+  <h3>{{ enEdition ? 'Modifier le tag « ' + enEdition.nom + ' »' : 'Ajouter un tag' }}</h3>
+  <div class="ligne-form">
+    <input type="text" name="nom" #nom="ngModel" [(ngModel)]="tag.nom"
+           required minlength="2" maxlength="50" pattern="^[A-Za-zÀ-ÿ0-9 -]+$"
+           placeholder="ex. jazz, plein air, famille"
+           [class.invalide]="nom.invalid && nom.touched" />
+    <button class="btn btn-primary" type="submit" [disabled]="tagForm.invalid || enCours">
+      {{ enEdition ? 'Mettre à jour' : 'Ajouter' }}
+    </button>
+    @if (enEdition) {
+      <button class="btn" type="button" (click)="annulerEdition(tagForm)">Annuler</button>
+    }
+  </div>
+  @if (nom.invalid && nom.touched) {
+    @if (nom.errors?.['required']) { <small class="erreur">Le nom du tag est obligatoire.</small> }
+    @if (nom.errors?.['minlength']) { <small class="erreur">2 caractères minimum.</small> }
+    @if (nom.errors?.['pattern']) { <small class="erreur">Lettres, chiffres, espaces et tirets uniquement.</small> }
+  }
+  @if (tag.nom) { <small class="muted">Aperçu : #{{ tag.nom | lowercase }}</small> }
+</form>
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <div class="tags grands">
+    @for (t of tags; track t.id) {
+      <span class="chip chip-action" [class.chip-actif]="enEdition?.id === t.id">
+        #{{ t.nom }}
+        <button type="button" title="Modifier" (click)="modifier(t)">✎</button>
+        <button type="button" title="Supprimer" (click)="supprimer(t)">×</button>
+      </span>
+    } @empty {
+      <p class="muted">Aucun tag.</p>
+    }
+  </div>
+}

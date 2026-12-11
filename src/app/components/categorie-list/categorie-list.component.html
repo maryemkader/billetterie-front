@@ -1,0 +1,30 @@
+<div class="entete-page">
+  <h1>Catégories</h1>
+  <a routerLink="/categories/new" class="btn btn-primary">+ Nouvelle catégorie</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <table class="table">
+    <thead><tr><th>#</th><th>Nom</th><th>Description</th><th class="droite">Actions</th></tr></thead>
+    <tbody>
+      @for (c of categories; track c.id) {
+        <tr>
+          <td>{{ c.id }}</td>
+          <td><strong>{{ c.nom }}</strong></td>
+          <td [title]="c.description || ''">{{ c.description | tronquer:70 }}</td>
+          <td class="droite actions-ligne">
+            <a class="btn btn-sm" [routerLink]="['/categories', c.id, 'edit']">Modifier</a>
+            <button class="btn btn-sm btn-danger" type="button" (click)="supprimer(c)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4" class="muted">Aucune catégorie.</td></tr>
+      }
+    </tbody>
+  </table>
+}

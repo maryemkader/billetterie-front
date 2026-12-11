@@ -1,0 +1,57 @@
+<a routerLink="/utilisateurs" class="retour">← Retour aux utilisateurs</a>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Utilisateur introuvable</h2>
+    <p>Cet utilisateur n'existe pas ou a été supprimé.</p>
+    <a routerLink="/utilisateurs" class="btn btn-primary">Voir la liste</a>
+  </div>
+} @else if (utilisateur) {
+  <div class="card">
+    <div class="entete-page">
+      <h1>{{ utilisateur.prenom }} {{ utilisateur.nom }}</h1>
+      <a class="btn" [routerLink]="['/utilisateurs', utilisateur.id, 'edit']">Modifier</a>
+    </div>
+    <dl class="details">
+      <dt>Email</dt><dd>{{ utilisateur.email }}</dd>
+      <dt>Téléphone</dt><dd>{{ utilisateur.telephone || '—' }}</dd>
+      <dt>Total payé</dt><dd>{{ totalPaye | currency:'TND':'symbol':'1.2-3' }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="entete-page">
+      <h2>Réservations ({{ reservations.length }})</h2>
+      <label>
+        Paiement
+        <select [(ngModel)]="filtre">
+          <option value="">Toutes</option>
+          <option value="PAYEE">Payées</option>
+          <option value="NON_PAYEE">Non payées</option>
+        </select>
+      </label>
+    </div>
+    <table class="table">
+      <thead><tr><th>#</th><th>Événement / billet</th><th>Date</th><th class="droite">Qté</th><th class="droite">Montant</th><th>Paiement</th></tr></thead>
+      <tbody>
+        @for (r of reservationsFiltrees; track r.id) {
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.typeBillet?.evenement?.titre || '—' }} — {{ r.typeBillet?.nom }}</td>
+            <td>{{ r.dateReservation | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="droite">{{ r.quantite }}</td>
+            <td class="droite">{{ montant(r) | currency:'TND':'symbol':'1.2-3' }}</td>
+            <td><app-statut-badge [statut]="statutPaiement(r)" /></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="muted">Aucune réservation.</td></tr>
+        }
+      </tbody>
+    </table>
+    <a class="btn btn-primary" routerLink="/reservations/new" [queryParams]="{ utilisateurId: utilisateur.id }">+ Nouvelle réservation</a>
+  </div>
+}

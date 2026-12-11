@@ -1,0 +1,82 @@
+<h1>Tableau de bord</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+<section class="card">
+  <h3>🔎 Rechercher un événement par titre</h3>
+  <form (ngSubmit)="rechercher()" class="ligne-form">
+    <input type="text" name="titre" [(ngModel)]="titre" placeholder="Ex. : jazz, festival, match…" />
+    <button class="btn btn-primary" type="submit" [disabled]="!titre.trim() || rechercheEnCours">Chercher</button>
+  </form>
+  @if (titre) {
+    <p class="muted">Vous cherchez : « {{ titre }} »</p>
+  }
+  @if (resultats !== null) {
+    @if (resultats.length === 0) {
+      <p class="muted">Aucun événement trouvé.</p>
+    } @else {
+      <ul class="liste-simple">
+        @for (e of resultats; track e.id) {
+          <li>
+            <a [routerLink]="['/evenements', e.id]">{{ e.titre }}</a>
+            — {{ e.lieu?.ville }}, le {{ e.dateDebut | date:'dd/MM/yyyy HH:mm' }}
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+<section class="card">
+  <h3>📅 Prochains événements</h3>
+  @if (chargement) {
+    <p class="muted">Chargement…</p>
+  } @else {
+    <table class="table compact">
+      @for (e of prochains; track e.id) {
+        <tr>
+          <td>{{ e.dateDebut | date:'EEE d MMM y, HH:mm' }}</td>
+          <td><a [routerLink]="['/evenements', e.id]">{{ e.titre }}</a></td>
+          <td class="muted">{{ e.lieu?.nom }} — {{ e.lieu?.ville }}</td>
+        </tr>
+      } @empty {
+        <tr><td class="muted">Aucun événement à venir.</td></tr>
+      }
+    </table>
+  }
+</section>
+
+<section class="grille-2">
+  <div class="card">
+    <h3>🔥 Top 5 des événements les plus réservés</h3>
+    @if (!chargement && top.length === 0) {
+      <p class="muted">Aucune réservation pour le moment.</p>
+    }
+    <ol class="classement">
+      @for (stat of top; track stat.evenementId) {
+        <li>
+          <a [routerLink]="['/evenements', stat.evenementId]">{{ stat.titre }}</a>
+          <strong>{{ stat.valeur }} billet(s)</strong>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>💰 Chiffre d'affaires par événement</h3>
+    @if (!chargement && chiffres.length === 0) {
+      <p class="muted">Aucun paiement au statut « Payé ».</p>
+    }
+    <table class="table compact">
+      @for (c of chiffres; track c.evenementId) {
+        <tr>
+          <td>{{ c.titre | uppercase }}</td>
+          <td class="droite">{{ c.valeur | currency:'TND':'symbol':'1.2-3' }}</td>
+        </tr>
+      }
+    </table>
+    @if (chiffres.length > 0) {
+      <p class="total">Total : {{ totalChiffreAffaires | currency:'TND':'symbol':'1.2-3' }}</p>
+    }
+  </div>
+</section>

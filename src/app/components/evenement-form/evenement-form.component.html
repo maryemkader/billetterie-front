@@ -1,0 +1,94 @@
+<a routerLink="/evenements" class="retour">← Retour aux événements</a>
+<h1>{{ evenementId ? 'Modifier l\'événement' : 'Nouvel événement' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Événement introuvable</h2>
+    <p>L'événement n°{{ evenementId }} n'existe pas.</p>
+    <a routerLink="/evenements" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="evenementForm" (ngSubmit)="saveEvenement()" class="card formulaire" novalidate>
+    <div class="form-group">
+      <label for="titre">Titre *</label>
+      <input id="titre" type="text" formControlName="titre" [class.invalide]="champInvalide('titre')" />
+      @if (champInvalide('titre')) {
+        @if (evenementForm.get('titre')?.errors?.['required']) { <small class="erreur">Le titre est obligatoire.</small> }
+        @if (evenementForm.get('titre')?.errors?.['maxlength']) { <small class="erreur">150 caractères maximum.</small> }
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" rows="4" formControlName="description" [class.invalide]="champInvalide('description')"></textarea>
+      <small class="muted">{{ evenementForm.value.description?.length || 0 }} / 2000</small>
+      @if (champInvalide('description')) { <small class="erreur">2000 caractères maximum.</small> }
+    </div>
+
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="dateDebut">Date de début *</label>
+        <input id="dateDebut" type="datetime-local" formControlName="dateDebut" [class.invalide]="champInvalide('dateDebut')" />
+        @if (champInvalide('dateDebut')) {
+          @if (evenementForm.get('dateDebut')?.errors?.['required']) { <small class="erreur">La date de début est obligatoire.</small> }
+          @if (evenementForm.get('dateDebut')?.errors?.['dateFuture']) { <small class="erreur">La date de début doit être dans le futur.</small> }
+        }
+      </div>
+      <div class="form-group">
+        <label for="dateFin">Date de fin *</label>
+        <input id="dateFin" type="datetime-local" formControlName="dateFin"
+               [class.invalide]="champInvalide('dateFin') || (evenementForm.errors?.['periode'] && evenementForm.get('dateFin')?.touched)" />
+        @if (champInvalide('dateFin')) { <small class="erreur">La date de fin est obligatoire.</small> }
+        @if (evenementForm.errors?.['periode'] && evenementForm.get('dateFin')?.touched) {
+          <small class="erreur">La date de fin doit être postérieure à la date de début.</small>
+        }
+      </div>
+    </div>
+
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="categorie">Catégorie *</label>
+        <select id="categorie" formControlName="categorieId" [class.invalide]="champInvalide('categorieId')">
+          <option [ngValue]="null" disabled>-- Choisir --</option>
+          @for (c of categories; track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+        </select>
+        @if (champInvalide('categorieId')) { <small class="erreur">La catégorie est obligatoire.</small> }
+        @if (categories.length === 0) { <small class="muted">Aucune catégorie : <a routerLink="/categories/new">en créer une</a>.</small> }
+      </div>
+      <div class="form-group">
+        <label for="lieu">Lieu *</label>
+        <select id="lieu" formControlName="lieuId" [class.invalide]="champInvalide('lieuId')">
+          <option [ngValue]="null" disabled>-- Choisir --</option>
+          @for (l of lieux; track l.id) { <option [ngValue]="l.id">{{ l.nom }} ({{ l.ville }})</option> }
+        </select>
+        @if (champInvalide('lieuId')) { <small class="erreur">Le lieu est obligatoire.</small> }
+        @if (lieux.length === 0) { <small class="muted">Aucun lieu : <a routerLink="/lieux/new">en créer un</a>.</small> }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Tags</label>
+      <div class="cases">
+        @for (t of tags; track t.id) {
+          <label class="case">
+            <input type="checkbox" [checked]="tagCoche(t.id)" (change)="basculerTag(t.id, $any($event.target).checked)" />
+            {{ t.nom }}
+          </label>
+        } @empty {
+          <span class="muted">Aucun tag disponible.</span>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="evenementForm.invalid || enCours">
+        {{ enCours ? 'Enregistrement…' : (evenementId ? 'Mettre à jour' : 'Créer') }}
+      </button>
+      <a routerLink="/evenements" class="btn">Annuler</a>
+    </div>
+  </form>
+}

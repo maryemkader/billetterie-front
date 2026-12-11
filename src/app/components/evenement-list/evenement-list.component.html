@@ -1,0 +1,52 @@
+<div class="entete-page">
+  <h1>Événements</h1>
+  <a routerLink="/evenements/new" class="btn btn-primary">+ Nouvel événement</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+<app-evenement-stats [evenements]="evenements" />
+
+<div class="filtres">
+  <label>
+    Catégorie
+    <select [(ngModel)]="filtreCategorie" (ngModelChange)="charger()">
+      <option [ngValue]="null">Toutes</option>
+      @for (c of categories; track c.id) {
+        <option [ngValue]="c.id">{{ c.nom }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Période
+    <select [(ngModel)]="filtrePeriode">
+      <option value="">Toutes</option>
+      @for (s of periodes; track s) {
+        <option [value]="s">{{ s | statutLabel }}</option>
+      }
+    </select>
+  </label>
+  @if (selection) {
+    <span class="selection">
+      Sélection : <strong>{{ selection.titre }}</strong>
+      <button class="btn btn-sm btn-primary" type="button" (click)="voirDetails()">Voir</button>
+    </span>
+  }
+</div>
+
+@if (chargement) {
+  <p class="muted">Chargement des événements…</p>
+} @else {
+  <div class="grille-cartes">
+    @for (evt of evenementsFiltres; track evt.id) {
+      <app-evenement-card
+        [evenement]="evt"
+        [selectionne]="selection?.id === evt.id"
+        (supprimer)="onSupprimer($event)"
+        (selectionner)="onSelectionner($event)" />
+    } @empty {
+      <p class="muted">Aucun événement à afficher.</p>
+    }
+  </div>
+}

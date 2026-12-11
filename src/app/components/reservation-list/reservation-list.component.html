@@ -1,0 +1,65 @@
+<div class="entete-page">
+  <h1>Réservations</h1>
+  <a routerLink="/reservations/new" class="btn btn-primary">+ Nouvelle réservation</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+<div class="filtres">
+  <label>
+    Paiement
+    <select [(ngModel)]="filtre">
+      <option value="">Toutes</option>
+      <option value="PAYEE">Payées</option>
+      <option value="NON_PAYEE">Non payées</option>
+    </select>
+  </label>
+  <button class="btn" type="button" (click)="charger()">↻ Actualiser</button>
+</div>
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <table class="table">
+    <thead>
+      <tr><th>#</th><th>Client</th><th>Événement / billet</th><th>Date</th><th class="droite">Qté</th><th class="droite">Montant</th><th>Paiement</th><th class="droite">Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (r of reservationsFiltrees; track r.id) {
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>
+            @if (r.utilisateur) {
+              <a [routerLink]="['/utilisateurs', r.utilisateur.id]">{{ r.utilisateur.prenom }} {{ r.utilisateur.nom }}</a>
+            } @else { — }
+          </td>
+          <td>
+            @if (r.typeBillet?.evenement; as evt) {
+              <a [routerLink]="['/evenements', evt.id]">{{ evt.titre }}</a>
+            } @else { — }
+            <br /><small class="muted">{{ r.typeBillet?.nom }}</small>
+          </td>
+          <td>{{ r.dateReservation | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="droite">{{ r.quantite }}</td>
+          <td class="droite">{{ montant(r) | currency:'TND':'symbol':'1.2-3' }}</td>
+          <td><app-statut-badge [statut]="statutPaiement(r)" /></td>
+          <td class="droite actions-ligne">
+            @switch (statutPaiement(r)) {
+              @case ('NON_PAYEE') {
+                <a class="btn btn-sm btn-primary" routerLink="/paiements/new" [queryParams]="{ reservationId: r.id }">Payer</a>
+                <a class="btn btn-sm" [routerLink]="['/reservations', r.id, 'edit']">Modifier</a>
+                <button class="btn btn-sm btn-danger" type="button" [disabled]="enCoursId === r.id" (click)="supprimer(r)">Supprimer</button>
+              }
+              @default {
+                <a class="btn btn-sm" [routerLink]="['/paiements', paiementParReservation.get(r.id!)?.id, 'edit']">Voir le paiement</a>
+              }
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">Aucune réservation.</td></tr>
+      }
+    </tbody>
+  </table>
+}

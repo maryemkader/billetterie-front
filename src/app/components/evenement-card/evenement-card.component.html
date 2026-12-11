@@ -1,0 +1,26 @@
+<article class="card evt-card"
+         [ngStyle]="{ 'border-left-color': couleurBordure, 'box-shadow': selectionne ? '0 0 0 2px #3d5af1' : null }"
+         (click)="onSelectionner()">
+  <div class="evt-entete">
+    <h3>{{ evenement.titre }}</h3>
+    <app-statut-badge [statut]="statut" />
+  </div>
+  <p class="muted">
+    📅 {{ evenement.dateDebut | date:'EEEE d MMMM y, HH:mm' }}<br />
+    📍 {{ evenement.lieu?.nom || 'Lieu non défini' }}{{ evenement.lieu ? ' — ' + evenement.lieu.ville : '' }}
+  </p>
+  <p>{{ evenement.description | tronquer:90 }}</p>
+  <div class="tags">
+    @if (evenement.categorie) {
+      <span class="chip">{{ evenement.categorie.nom }}</span>
+    }
+    @for (tag of evenement.tags; track tag.id) {
+      <span class="chip chip-clair">#{{ tag.nom }}</span>
+    }
+  </div>
+  <div class="actions">
+    <a class="btn btn-sm" [routerLink]="['/evenements', evenement.id]" (click)="$event.stopPropagation()">Détails</a>
+    <a class="btn btn-sm" [routerLink]="['/evenements', evenement.id, 'edit']" (click)="$event.stopPropagation()">Modifier</a>
+    <button class="btn btn-sm btn-danger" type="button" (click)="onSupprimer($event)">Supprimer</button>
+  </div>
+</article>

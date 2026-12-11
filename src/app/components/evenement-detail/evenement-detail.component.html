@@ -1,0 +1,73 @@
+<a routerLink="/evenements" class="retour">← Retour aux événements</a>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Événement introuvable</h2>
+    <p>Cet événement n'existe pas ou a été supprimé.</p>
+    <a routerLink="/evenements" class="btn btn-primary">Voir la liste</a>
+  </div>
+} @else if (evenement) {
+  <div class="card">
+    <div class="entete-page">
+      <h1>{{ evenement.titre }}</h1>
+      <app-statut-badge [statut]="statut" />
+    </div>
+    <p>{{ evenement.description || 'Pas de description.' }}</p>
+    <dl class="details">
+      <dt>Début</dt><dd>{{ evenement.dateDebut | date:'EEEE d MMMM y à HH:mm' }}</dd>
+      <dt>Fin</dt><dd>{{ evenement.dateFin | date:'EEEE d MMMM y à HH:mm' }}</dd>
+      <dt>Lieu</dt>
+      <dd>
+        @if (evenement.lieu) {
+          {{ evenement.lieu.nom }}, {{ evenement.lieu.adresse }} ({{ evenement.lieu.ville }}) — {{ evenement.lieu.capacite }} places
+        } @else { — }
+      </dd>
+      <dt>Catégorie</dt><dd>{{ evenement.categorie?.nom || '—' }}</dd>
+      <dt>Tags</dt>
+      <dd>
+        @for (tag of evenement.tags; track tag.id) {
+          <span class="chip chip-clair">#{{ tag.nom }}</span>
+        } @empty { — }
+      </dd>
+    </dl>
+    <div class="actions">
+      <a class="btn" [routerLink]="['/evenements', evenement.id, 'edit']">Modifier</a>
+      <button class="btn btn-danger" type="button" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="entete-page">
+      <h2>Billets proposés</h2>
+      <a class="btn btn-sm btn-primary" routerLink="/types-billets/new" [queryParams]="{ evenementId: evenement.id }">+ Type de billet</a>
+    </div>
+    @if (!reservable) {
+      <p class="muted">Cet événement est terminé : il n'est plus ouvert à la réservation.</p>
+    }
+    <table class="table">
+      <thead><tr><th>Nom</th><th>Prix</th><th>Disponibles</th><th></th></tr></thead>
+      <tbody>
+        @for (b of typesBillets; track b.id) {
+          <tr>
+            <td>{{ b.nom }}</td>
+            <td>{{ b.prix | currency:'TND':'symbol':'1.2-3' }}</td>
+            <td [ngClass]="{ 'texte-rouge': b.quantiteDisponible === 0, 'texte-orange': b.quantiteDisponible > 0 && b.quantiteDisponible < 10 }">
+              {{ b.quantiteDisponible === 0 ? 'Épuisé' : b.quantiteDisponible }}
+            </td>
+            <td class="droite">
+              <a class="btn btn-sm btn-primary" routerLink="/reservations/new"
+                 [queryParams]="{ typeBilletId: b.id }"
+                 [class.desactive]="!reservable || b.quantiteDisponible === 0">Réserver</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="muted">Aucun type de billet pour cet événement.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

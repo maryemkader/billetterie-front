@@ -1,0 +1,38 @@
+<a routerLink="/categories" class="retour">← Retour aux catégories</a>
+<h1>{{ categorieId ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Catégorie introuvable</h2>
+    <p>La catégorie n°{{ categorieId }} n'existe pas.</p>
+    <a routerLink="/categories" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="categorieForm" (ngSubmit)="saveCategorie()" class="card formulaire" novalidate>
+    <div class="form-group">
+      <label for="nom">Nom *</label>
+      <input id="nom" type="text" formControlName="nom" [class.invalide]="champInvalide('nom')" />
+      @if (champInvalide('nom')) {
+        @if (categorieForm.get('nom')?.errors?.['required']) { <small class="erreur">Le nom est obligatoire.</small> }
+        @if (categorieForm.get('nom')?.errors?.['minlength']) { <small class="erreur">2 caractères minimum.</small> }
+        @if (categorieForm.get('nom')?.errors?.['maxlength']) { <small class="erreur">80 caractères maximum.</small> }
+      }
+    </div>
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" rows="3" formControlName="description" [class.invalide]="champInvalide('description')"></textarea>
+      <small class="muted">{{ categorieForm.value.description?.length || 0 }} / 500</small>
+      @if (champInvalide('description')) { <small class="erreur">500 caractères maximum.</small> }
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="categorieForm.invalid || enCours">
+        {{ enCours ? 'Enregistrement…' : (categorieId ? 'Mettre à jour' : 'Créer') }}
+      </button>
+      <a routerLink="/categories" class="btn">Annuler</a>
+    </div>
+  </form>
+}

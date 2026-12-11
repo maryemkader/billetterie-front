@@ -1,0 +1,49 @@
+<a routerLink="/lieux" class="retour">← Retour aux lieux</a>
+<h1>{{ lieuId ? 'Modifier le lieu' : 'Nouveau lieu' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Lieu introuvable</h2>
+    <p>Le lieu n°{{ lieuId }} n'existe pas.</p>
+    <a routerLink="/lieux" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="lieuForm" (ngSubmit)="saveLieu()" class="card formulaire" novalidate>
+    <div class="form-group">
+      <label for="nom">Nom *</label>
+      <input id="nom" type="text" formControlName="nom" [class.invalide]="champInvalide('nom')" />
+      @if (champInvalide('nom')) { <small class="erreur">Le nom est obligatoire (120 caractères max).</small> }
+    </div>
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="ville">Ville *</label>
+        <input id="ville" type="text" formControlName="ville" [class.invalide]="champInvalide('ville')" />
+        @if (champInvalide('ville')) { <small class="erreur">La ville est obligatoire (80 caractères max).</small> }
+      </div>
+      <div class="form-group">
+        <label for="capacite">Capacité *</label>
+        <input id="capacite" type="number" min="1" formControlName="capacite" [class.invalide]="champInvalide('capacite')" />
+        @if (champInvalide('capacite')) {
+          @if (lieuForm.get('capacite')?.errors?.['required']) { <small class="erreur">La capacité est obligatoire.</small> }
+          @if (lieuForm.get('capacite')?.errors?.['min']) { <small class="erreur">La capacité doit être strictement positive.</small> }
+          @if (lieuForm.get('capacite')?.errors?.['pattern']) { <small class="erreur">Nombre entier attendu.</small> }
+        }
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="adresse">Adresse *</label>
+      <input id="adresse" type="text" formControlName="adresse" [class.invalide]="champInvalide('adresse')" />
+      @if (champInvalide('adresse')) { <small class="erreur">L'adresse est obligatoire (200 caractères max).</small> }
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="lieuForm.invalid || enCours">
+        {{ enCours ? 'Enregistrement…' : (lieuId ? 'Mettre à jour' : 'Créer') }}
+      </button>
+      <a routerLink="/lieux" class="btn">Annuler</a>
+    </div>
+  </form>
+}

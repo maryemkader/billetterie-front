@@ -1,0 +1,43 @@
+<div class="entete-page">
+  <h1>Types de billets</h1>
+  <a routerLink="/types-billets/new" [queryParams]="evenementId ? { evenementId: evenementId } : {}" class="btn btn-primary">+ Nouveau type de billet</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+<div class="filtres">
+  <label>
+    Événement
+    <select [(ngModel)]="evenementId">
+      <option [ngValue]="null">Tous</option>
+      @for (e of evenements; track e.id) { <option [ngValue]="e.id">{{ e.titre }}</option> }
+    </select>
+  </label>
+</div>
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <table class="table">
+    <thead><tr><th>Nom</th><th>Événement</th><th class="droite">Prix</th><th class="droite">Disponibles</th><th class="droite">Actions</th></tr></thead>
+    <tbody>
+      @for (b of billetsFiltres; track b.id) {
+        <tr>
+          <td><strong>{{ b.nom }}</strong></td>
+          <td>@if (b.evenement) { <a [routerLink]="['/evenements', b.evenement.id]">{{ b.evenement.titre }}</a> } @else { — }</td>
+          <td class="droite">{{ b.prix | currency:'TND':'symbol':'1.2-3' }}</td>
+          <td class="droite" [ngClass]="{ 'texte-rouge': b.quantiteDisponible === 0, 'texte-orange': b.quantiteDisponible > 0 && b.quantiteDisponible < 10 }">
+            {{ b.quantiteDisponible === 0 ? 'Épuisé' : b.quantiteDisponible }}
+          </td>
+          <td class="droite actions-ligne">
+            <a class="btn btn-sm" [routerLink]="['/types-billets', b.id, 'edit']">Modifier</a>
+            <button class="btn btn-sm btn-danger" type="button" (click)="supprimer(b)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">Aucun type de billet.</td></tr>
+      }
+    </tbody>
+  </table>
+}

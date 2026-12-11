@@ -1,0 +1,77 @@
+<a routerLink="/utilisateurs" class="retour">← Retour aux utilisateurs</a>
+<h1>{{ utilisateurId ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur' }}</h1>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else if (introuvable) {
+  <div class="card centre">
+    <h2>Utilisateur introuvable</h2>
+    <p>L'utilisateur n°{{ utilisateurId }} n'existe pas.</p>
+    <a routerLink="/utilisateurs" class="btn btn-primary">Retour à la liste</a>
+  </div>
+} @else {
+  <form [formGroup]="utilisateurForm" (ngSubmit)="saveUtilisateur()" class="card formulaire" novalidate>
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="prenom">Prénom *</label>
+        <input id="prenom" type="text" formControlName="prenom" [class.invalide]="champInvalide('prenom')" />
+        @if (champInvalide('prenom')) { <small class="erreur">Le prénom est obligatoire (100 caractères max).</small> }
+      </div>
+      <div class="form-group">
+        <label for="nom">Nom *</label>
+        <input id="nom" type="text" formControlName="nom" [class.invalide]="champInvalide('nom')" />
+        @if (champInvalide('nom')) { <small class="erreur">Le nom est obligatoire (100 caractères max).</small> }
+      </div>
+    </div>
+
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input id="email" type="email" formControlName="email" [class.invalide]="champInvalide('email')" />
+        @if (champInvalide('email')) {
+          @if (utilisateurForm.get('email')?.errors?.['required']) { <small class="erreur">L'email est obligatoire.</small> }
+          @if (utilisateurForm.get('email')?.errors?.['email']) { <small class="erreur">Format d'email invalide.</small> }
+        }
+      </div>
+      <div class="form-group">
+        <label for="telephone">Téléphone</label>
+        <input id="telephone" type="tel" formControlName="telephone" placeholder="+216 20 123 456" [class.invalide]="champInvalide('telephone')" />
+        @if (champInvalide('telephone')) { <small class="erreur">8 à 15 chiffres (+ et espaces autorisés).</small> }
+      </div>
+    </div>
+
+    <div class="grille-2">
+      <div class="form-group">
+        <label for="motDePasse">Mot de passe *</label>
+        <input id="motDePasse" [type]="afficherMotDePasse ? 'text' : 'password'" formControlName="motDePasse"
+               autocomplete="new-password" [class.invalide]="champInvalide('motDePasse')" />
+        @if (champInvalide('motDePasse')) {
+          @if (utilisateurForm.get('motDePasse')?.errors?.['required']) { <small class="erreur">Le mot de passe est obligatoire.</small> }
+          @if (utilisateurForm.get('motDePasse')?.errors?.['minlength']) { <small class="erreur">6 caractères minimum.</small> }
+        }
+      </div>
+      <div class="form-group">
+        <label for="confirmation">Confirmation *</label>
+        <input id="confirmation" [type]="afficherMotDePasse ? 'text' : 'password'" formControlName="confirmation"
+               autocomplete="new-password"
+               [class.invalide]="champInvalide('confirmation') || (utilisateurForm.errors?.['differents'] && utilisateurForm.get('confirmation')?.touched)" />
+        @if (utilisateurForm.errors?.['differents'] && utilisateurForm.get('confirmation')?.touched) {
+          <small class="erreur">Les mots de passe ne correspondent pas.</small>
+        }
+      </div>
+    </div>
+    <label class="case">
+      <input type="checkbox" [checked]="afficherMotDePasse" (change)="afficherMotDePasse = !afficherMotDePasse" />
+      Afficher le mot de passe
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="utilisateurForm.invalid || enCours">
+        {{ enCours ? 'Enregistrement…' : (utilisateurId ? 'Mettre à jour' : 'Créer') }}
+      </button>
+      <a routerLink="/utilisateurs" class="btn">Annuler</a>
+    </div>
+  </form>
+}

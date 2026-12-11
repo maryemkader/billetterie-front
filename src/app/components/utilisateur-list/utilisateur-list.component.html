@@ -1,0 +1,37 @@
+<div class="entete-page">
+  <h1>Utilisateurs</h1>
+  <a routerLink="/utilisateurs/new" class="btn btn-primary">+ Nouvel utilisateur</a>
+</div>
+
+<app-alert-message [message]="erreur" type="erreur" (fermer)="erreur = ''" />
+<app-alert-message [message]="succes" type="succes" (fermer)="succes = ''" />
+
+<div class="filtres">
+  <input type="text" [(ngModel)]="recherche" placeholder="Rechercher par nom ou email…" />
+  <span class="muted">{{ utilisateursFiltres.length }} / {{ utilisateurs.length }} utilisateur(s)</span>
+</div>
+
+@if (chargement) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <table class="table">
+    <thead><tr><th>#</th><th>Prénom et nom</th><th>Email</th><th>Téléphone</th><th class="droite">Actions</th></tr></thead>
+    <tbody>
+      @for (u of utilisateursFiltres; track u.id) {
+        <tr>
+          <td>{{ u.id }}</td>
+          <td><a [routerLink]="['/utilisateurs', u.id]"><strong>{{ u.prenom }} {{ u.nom }}</strong></a></td>
+          <td><a [href]="'mailto:' + u.email">{{ u.email }}</a></td>
+          <td>{{ u.telephone || '—' }}</td>
+          <td class="droite actions-ligne">
+            <a class="btn btn-sm" [routerLink]="['/utilisateurs', u.id]">Détails</a>
+            <a class="btn btn-sm" [routerLink]="['/utilisateurs', u.id, 'edit']">Modifier</a>
+            <button class="btn btn-sm btn-danger" type="button" (click)="supprimer(u)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="muted">Aucun utilisateur.</td></tr>
+      }
+    </tbody>
+  </table>
+}
